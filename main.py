@@ -137,17 +137,32 @@ def webhook():
         app.logger.exception("Update error: %s", e)
 
     return jsonify({"ok": True})
+    if not BOT_TOKEN:
+    print("ERROR: BOT_TOKEN is missing")
 
-if BOT_TOKEN and WEBHOOK_URL:
-    try:
-        response = telegram("setWebhook", {
-            "url": WEBHOOK_URL + "/webhook",
-            "secret_token": WEBHOOK_SECRET
-        })
-        print("Webhook result:", response.text)
-    except Exception as e:
-        print("Webhook setup error:", e)
+elif not WEBHOOK_URL:
+    print("ERROR: WEBHOOK_URL is missing")
+
 else:
-    print("Missing BOT_TOKEN or WEBHOOK_URL")
+    try:
+        webhook_data = {
+            "url": WEBHOOK_URL + "/webhook"
+        }
+
+        if WEBHOOK_SECRET:
+            webhook_data["secret_token"] = WEBHOOK_SECRET
+
+        response = telegram("setWebhook", webhook_data)
+        result = response.json()
+
+        print("WEBHOOK SETUP RESULT:", result)
+
+        if result.get("ok"):
+            print("Webhook registered successfully!")
+        else:
+            print("Webhook registration failed!")
+
+    except Exception as e:
+        print("WEBHOOK ERROR:", str(e))
 
 print("Zaka AI Bot server started.")
