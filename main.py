@@ -140,12 +140,14 @@ def webhook():
 
 if BOT_TOKEN and WEBHOOK_URL:
     try:
-        telegram("setWebhook", {
+        response = telegram("setWebhook", {
             "url": WEBHOOK_URL + "/webhook",
             "secret_token": WEBHOOK_SECRET
         })
-        print("Telegram webhook configured.")
+        print("Webhook result:", response.text)
     except Exception as e:
         print("Webhook setup error:", e)
+else:
+    print("Missing BOT_TOKEN or WEBHOOK_URL")
 
 print("Zaka AI Bot server started.")
